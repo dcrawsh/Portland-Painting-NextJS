@@ -159,7 +159,7 @@ export default function Footer() {
 
         {/* Copyright */}
         <div className="text-center text-gray-500 text-xs mt-10">
-          © 2024 Portland Painting & Restoration. All rights reserved.
+          © 2026 Portland Painting & Restoration. All rights reserved.
         </div>
       </div>
     </footer>
