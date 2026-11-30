@@ -40,7 +40,7 @@ const Services = () => {
     <Section bgcolor="#E8F2EC">
       <SectionHeaderWrapper>
         <SectionHeader>
-          <span className="sectionNumber">03/ </span>Our Services
+          <span className="sectionNumber">03/ </span>Services We Provide
         </SectionHeader>
         <hr />
       </SectionHeaderWrapper>
