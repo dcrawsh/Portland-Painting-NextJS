@@ -1,7 +1,22 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   images: {
-    domains: ['paintpdx.com'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'paintpdx.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.paintpdx.com',
+      },
+    ],
+    // Keep stable project photography cached instead of repeatedly transforming it.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Match the widths the site actually lays out at and avoid unused variants.
+    deviceSizes: [640, 768, 1024, 1280, 1536, 1920],
+    imageSizes: [32, 64, 96, 128, 256, 384],
+    qualities: [75],
   },
   experimental:{
     serverActions: {
