@@ -32,7 +32,7 @@ const serviceSections: ServiceSection[] = [
       "We help determine what needs attention, from dry rot and structural repairs to siding, flashing, and trim.",
     description: [
       "Prior to painting, our carpenters address damaged siding, railings, deteriorating porch and deck components, and flashing improvements.",
-      "Rather than replacing entire structures, we focus on repairing individual areas as needed.",
+      "We focus on preserving your home through targeted, durable repairs that support the longevity of your paint job and help prevent premature deterioration.",
     ],
     photos: [
       {
@@ -66,10 +66,10 @@ const serviceSections: ServiceSection[] = [
     number: "02",
     title: "Full & Partial Rebuilds",
     summary:
-      "We rebuild decks, porches, staircases, railings, fences, and gates, along with upgrading windows and doors.",
+      "Whether rebuilding an entire structure or replacing individual components, we focus on improving durability, functionality, and appearance while respecting the existing character of your home.",
     description: [
-      "On this project, we combined a partial rebuild of the front porch steps with a complete deck rebuild.",
-      "We incorporated composite decking, updated framing, and new railing details while retaining the existing look. As a bonus, we built a custom planter.",
+      "This project combined a partial rebuild of the front porch steps with a complete deck rebuild.",
+      "We incorporated composite decking, updated framing, and new railing details while retaining the existing look. We even built a custom planter.",
     ],
     photos: [
       {
@@ -274,8 +274,9 @@ export default function CarpentryPage() {
               <p className="mt-7 max-w-2xl text-lg leading-8 text-[#3f4843] lg:text-xl">
                 From discovering hidden damage to custom builds and
                 improvements, our experienced carpenters and operations team
-                can help you understand your options and bring your project
-                together.
+                guide you through the findings, recommended solutions, and scope
+                of work. Together, we determine the right approach to protect,
+                preserve, and improve your home.
               </p>
               <Link
                 href="/estimate"
