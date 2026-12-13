@@ -100,8 +100,8 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* Bottom: 3-Column Links + Contact */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+        {/* Bottom: site links, social profiles, and contact */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
           {/* Services */}
           <div>
             <h4 className="font-semibold">Services</h4>
@@ -141,6 +141,32 @@ export default function Footer() {
                 <Link href="/about-us/employment" className="hover:text-white">
                   Employment
                 </Link>
+              </li>
+            </ul>
+          </div>
+          {/* Social links replace the repetitive footer section */}
+          <div>
+            <h4 className="font-semibold">Follow Us</h4>
+            <ul className="mt-2 space-y-1 text-gray-400">
+              <li>
+                <a
+                  href="https://www.instagram.com/portland.painting.restoration/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white"
+                >
+                  Instagram
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.facebook.com/pages/Portland%20Painting%20&%20Restoration/522284994598271/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white"
+                >
+                  Facebook
+                </a>
               </li>
             </ul>
           </div>
