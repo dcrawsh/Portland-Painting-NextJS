@@ -83,7 +83,7 @@ export default function HomePage() {
 
         <About />
         <Services />
-        <ReviewsWidget title="Recent Google Reviews" />
+        <ReviewsWidget title="Recent Google Reviews" className="bg-[#f2eee5] text-[#17352b] [&_h2]:font-serif" />
       </div>
     </>
   );

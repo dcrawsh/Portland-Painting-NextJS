@@ -6,7 +6,6 @@ import {
   SectionHeaderWrapper,
   SectionHeader,
   SectionBody,
-  SectionSubHeader,
   SectionContent,
 } from "./ServiceStyles";
 import ServiceCard from "./ServiceCard";
@@ -37,17 +36,15 @@ const Services = () => {
 
 
   return (
-    <Section bgcolor="#E8F2EC">
+    <Section bgcolor="#17352b" className="text-[#f2eee5]">
       <SectionHeaderWrapper>
         <SectionHeader>
-          <span className="sectionNumber">03/ </span>Services We Provide
+          <span>03/ </span>Services We Provide
         </SectionHeader>
         <hr />
       </SectionHeaderWrapper>
       <SectionBody>
-        <SectionSubHeader>
-          What We Do
-        </SectionSubHeader>
+        <h3 className="font-serif text-4xl leading-tight lg:text-5xl">What We Do</h3>
         <SectionContent>
           <CardContainer>
             <ServiceCard
