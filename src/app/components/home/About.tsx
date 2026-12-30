@@ -138,18 +138,17 @@ const About = () => {
       <SectionBody>
         {/* Title and Content Side-by-Side */}
         <AboutRow>
-          <SectionSubHeader>Reviving Homes, Restoring Trust</SectionSubHeader>
+          <SectionSubHeader style={{ textTransform: "none" }}>More Than a Painting Company</SectionSubHeader>
           <SectionContent>
             <p>
-              Portland Painting and Restoration is one of Portland and
-              Vancouver’s premier repair, light remodel, and finish contractors.
-              Our team of professional Carpenters and Painters, along with
-              dedicated Estimators, Project Managers, and Office Staff, work
-              together to deliver top-tier results with a focus on client
-              satisfaction and quality workmanship. We specialize in providing
-              thoughtful, era-appropriate solutions that enhance and protect
-              your property, whether through carpentry repairs, remodeling,
-              cabinet modifications, or painting services.
+              Our skilled painters, carpenters, and operations team work with
+              our clients to provide thoughtful improvements to properties
+              throughout the Portland area.
+            </p>
+            <p className="mt-3">
+              We prioritize communication, clear scopes, and quality
+              workmanship. PPR focuses on protecting your property and
+              preserving its character.
             </p>
             <AboutLink href="/about-us/green-and-safe">About Us</AboutLink>
           </SectionContent>
@@ -165,7 +164,7 @@ const About = () => {
           </StatCard>
 
           <StatCard>
-            <h4><a target="_blank" href="https://www.google.com/search?q=portland+painting+and+restoration&sca_esv=b597786ab811f977&sxsrf=AHTn8zoUbfzoLwGy0NWYQQ8Dc1RyfHJ1WA%3A1741233750133&ei=Vh7JZ6XmB-2w0PEPtci5UA&ved=0ahUKEwil6ZaZyfSLAxVtGDQIHTVkDgoQ4dUDCBA&uact=5&oq=portland+painting+and+restoration&gs_lp=Egxnd3Mtd2l6LXNlcnAiIXBvcnRsYW5kIHBhaW50aW5nIGFuZCByZXN0b3JhdGlvbjIOEC4YgAQYxwEYjgUYrwEyBhAAGBYYHjIGEAAYFhgeMgYQABgWGB4yBhAAGBYYHjICECYyCxAAGIAEGIYDGIoFMgsQABiABBiGAxiKBTIdEC4YgAQYxwEYjgUYrwEYlwUY3AQY3gQY4ATYAQJIiWBQ5g5Y6F5wCXgBkAEAmAGGAaAB5yCqAQQ0NS42uAEDyAEA-AEBmAI8oAK9IqgCEsICChAAGLADGNYEGEfCAg0QABiABBiwAxhDGIoFwgIZEC4YgAQYsAMY0QMYQxjHARjIAxiKBdgBAcICCBAAGIAEGLEDwgINEAAYgAQYsQMYQxiKBcICBRAAGIAEwgIQEAAYgAQYsQMYQxiDARiKBcICChAAGIAEGEMYigXCAgsQABiABBixAxiDAcICChAjGIAEGCcYigXCAhEQLhiABBixAxjRAxiDARjHAcICFhAuGIAEGLEDGNEDGEMYgwEYxwEYigXCAgsQLhiABBjRAxjHAcICBxAjGCcY6gLCAhMQABiABBhDGLQCGIoFGOoC2AECwgIcEC4YgAQY0QMYQxi0AhjHARjIAxiKBRjqAtgBAsICCxAAGIAEGJECGIoFwgIOEC4YgAQYsQMY0QMYxwHCAgQQIxgnwgITEC4YgAQYsQMY0QMYQxjHARiKBcICCxAuGIAEGLEDGIMBwgIPECMYgAQYJxiKBRhGGIACwgIREC4YgAQYkQIY0QMYxwEYigXCAhoQLhiABBiRAhjHARiYBRiZBRiKBRiOBRivAcICGRAAGIAEGIoFGEYYgAIYlwUYjAUY3QTYAQLCAhMQLhiABBhDGMcBGIoFGI4FGK8BwgIQEC4YgAQYsQMYQxiDARiKBcICBxAjGLACGCfCAgcQABiABBgNwgIQEC4YgAQYxwEYDRiOBRivAcICDRAuGIAEGNEDGMcBGA3CAgUQABjvBcICCBAAGIAEGKIEwgIFECEYoAHCAgUQIRifBZgDA_EF5HAw8-GxSNmIBgGQBgy6BgQIARgIugYGCAIQARgBkgcENTIuOKAHuvUE&sclient=gws-wiz-serp#lrd=0x54950a75b4ff066f:0x30fff5ed243d204f,1,,,,">Many Reviews</a></h4>
+            <h4><a target="_blank" href="https://www.google.com/search?q=portland+painting+and+restoration&sca_esv=b597786ab811f977&sxsrf=AHTn8zoUbfzoLwGy0NWYQQ8Dc1RyfHJ1WA%3A1741233750133&ei=Vh7JZ6XmB-2w0PEPtci5UA&ved=0ahUKEwil6ZaZyfSLAxVtGDQIHTVkDgoQ4dUDCBA&uact=5&oq=portland+painting+and+restoration&gs_lp=Egxnd3Mtd2l6LXNlcnAiIXBvcnRsYW5kIHBhaW50aW5nIGFuZCByZXN0b3JhdGlvbjIOEC4YgAQYxwEYjgUYrwEyBhAAGBYYHjIGEAAYFhgeMgYQABgWGB4yBhAAGBYYHjICECYyCxAAGIAEGIYDGIoFMgsQABiABBiGAxiKBTIdEC4YgAQYxwEYjgUYrwEYlwUY3AQY3gQY4ATYAQJIiWBQ5g5Y6F5wCXgBkAEAmAGGAaAB5yCqAQQ0NS42uAEDyAEA-AEBmAI8oAK9IqgCEsICChAAGLADGNYEGEfCAg0QABiABBiwAxhDGIoFwgIZEC4YgAQYsAMY0QMYQxjHARjIAxiKBdgBAcICCBAAGIAEGLEDwgINEAAYgAQYsQMYQxiKBcICBRAAGIAEwgIQEAAYgAQYsQMYQxiDARiKBcICChAAGIAEGEMYigXCAgsQABiABBixAxiDAcICChAjGIAEGCcYigXCAhEQLhiABBixAxjRAxiDARjHAcICFhAuGIAEGLEDGNEDGEMYgwEYxwEYigXCAgsQLhiABBjRAxjHAcICBxAjGCcY6gLCAhMQABiABBhDGLQCGIoFGOoC2AECwgIcEC4YgAQY0QMYQxi0AhjHARjIAxiKBRjqAtgBAsICCxAAGIAEGJECGIoFwgIOEC4YgAQYsQMY0QMYxwHCAgQQIxgnwgITEC4YgAQYsQMY0QMYQxjHARiKBcICCxAuGIAEGLEDGIMBwgIPECMYgAQYJxiKBRhGGIACwgIREC4YgAQYkQIY0QMYxwEYigXCAhoQLhiABBiRAhjHARiYBRiZBRiKBRiOBRivAcICGRAAGIAEGIoFGEYYgAIYlwUYjAUY3QTYAQLCAhMQLhiABBhDGMcBGIoFGI4FGK8BwgIQEC4YgAQYsQMYQxiDARiKBcICBxAjGLACGCfCAgcQABiABBgNwgIQEC4YgAQYxwEYDRiOBRivAcICDRAuGIAEGNEDGMcBGA3CAgUQABjvBcICCBAAGIAEGKIEwgIFECEYoAHCAgUQIRifBZgDA_EF5HAw8-GxSNmIBgGQBgy6BgQIARgIugYGCAIQARgBkgcENTIuOKAHuvUE&sclient=gws-wiz-serp#lrd=0x54950a75b4ff066f:0x30fff5ed243d204f,1,,,,">Highly Rated</a></h4>
             <p>
               <strong>Google Rated 4.9 Stars</strong> by our satisfied
               customers.
