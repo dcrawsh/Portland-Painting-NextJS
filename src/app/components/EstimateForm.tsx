@@ -27,7 +27,15 @@ const referralOptions = [
 
 const projectTypes = ["Interior Painting", "Exterior Painting", "Carpentry", "Restoration", "Commercial", "HOA Services", "Other"];
 
-export default function EstimateForm({ embedded = false }: { embedded?: boolean }) {
+export default function EstimateForm({
+  embedded = false,
+  variant,
+}: {
+  embedded?: boolean;
+  variant?: "hoa";
+}) {
+  const isHoa = variant === "hoa";
+  const isEmbedded = embedded || isHoa;
   const { executeRecaptcha } = useGoogleReCaptcha();
 
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
@@ -35,6 +43,7 @@ export default function EstimateForm({ embedded = false }: { embedded?: boolean 
   const [fileInputKey, setFileInputKey] = useState(Date.now());
   const [status, setStatus] = useState("");
   const [projectType, setProjectType] = useState("");
+  const [community, setCommunity] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submissionInProgress = useRef(false);
   const [isInstagramAttribution, setIsInstagramAttribution] = useState(false);
@@ -51,7 +60,7 @@ export default function EstimateForm({ embedded = false }: { embedded?: boolean 
     preferredDays: [] as string[],
     preferredTimeOfDay: "",
     schedulingNotes: "",
-    subscribeToMailchimp: !embedded,
+    subscribeToMailchimp: !isEmbedded,
     formType: "estimate",
     photos: [] as File[],
   });
@@ -102,7 +111,7 @@ export default function EstimateForm({ embedded = false }: { embedded?: boolean 
       setStatus("The security check is still loading. Please try again.");
       return;
     }
-    if (embedded && !formData.overview.trim()) {
+    if (isEmbedded && !formData.overview.trim()) {
       setStatus("Enter a few details about your project.");
       return;
     }
@@ -122,7 +131,16 @@ export default function EstimateForm({ embedded = false }: { embedded?: boolean 
       if (isInstagramAttribution && !jsonPayload.howDidYouFindUs) {
         jsonPayload.howDidYouFindUs = INSTAGRAM_OPTION_GID;
       }
-      if (embedded && projectType) {
+      if (isHoa) {
+        const communityName = community.trim();
+        const projectDetails = jsonPayload.overview.trim();
+        jsonPayload.address = jsonPayload.address.trim();
+        jsonPayload.overview = [
+          "Project type: HOA Services",
+          communityName ? `Community or property: ${communityName}` : "",
+          projectDetails,
+        ].filter(Boolean).join("\n\n");
+      } else if (embedded && projectType) {
         jsonPayload.overview = `Project type: ${projectType}\n\n${jsonPayload.overview}`;
       }
 
@@ -194,11 +212,12 @@ Promo Code: ${formData.promoCode || "None"}`;
         preferredDays: [],
         preferredTimeOfDay: "",
         schedulingNotes: "",
-        subscribeToMailchimp: !embedded,
+        subscribeToMailchimp: !isEmbedded,
         formType: "estimate",
         photos: [],
       });
       setProjectType("");
+      setCommunity("");
       setFileInputKey(Date.now());
     } catch {
       setStatus("We couldn’t submit your request. Please try again.");
@@ -208,16 +227,22 @@ Promo Code: ${formData.promoCode || "None"}`;
     }
   };
 
-  if (embedded) {
+  if (isEmbedded) {
     const fieldClass = "w-full min-w-0 rounded-sm border border-[#687760] bg-[#faf8f3] px-3 py-2.5 text-base text-[#20231f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]";
     const labelClass = "grid gap-1 text-sm font-medium text-[#17352b]";
+    const headingId = isHoa ? "hoa-estimate-heading" : "home-estimate-heading";
     return (
-      <form onSubmit={handleSubmit} aria-labelledby="home-estimate-heading" className="space-y-3">
-        <h2 id="home-estimate-heading" className="font-serif text-3xl leading-tight sm:text-4xl">
-          Request an Estimate
+      <form onSubmit={handleSubmit} aria-labelledby={headingId} className="space-y-3">
+        {isHoa && (
+          <p className="font-mono text-xs uppercase tracking-widest text-[#17352b]">Start with a site walkthrough</p>
+        )}
+        <h2 id={headingId} className="font-serif text-3xl leading-tight sm:text-4xl">
+          {isHoa ? "Tell us about the property." : "Request an Estimate"}
         </h2>
         <p className="pb-1 text-sm leading-relaxed text-[#20231f] sm:text-base">
-          Tell us about your project. We’ll contact you to schedule a free, in-person estimate.
+          {isHoa
+            ? "We’ll follow up to schedule a walkthrough and discuss scope, timing, and board requirements."
+            : "Tell us about your project. We’ll contact you to schedule a free, in-person estimate."}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={labelClass}>
@@ -233,6 +258,12 @@ Promo Code: ${formData.promoCode || "None"}`;
           Email
           <input className={fieldClass} name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} required />
         </label>
+        {isHoa && (
+          <label className={labelClass}>
+            Community or property (optional)
+            <input className={fieldClass} name="community" value={community} onChange={(e) => setCommunity(e.target.value)} />
+          </label>
+        )}
         <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
           <label className={labelClass}>
             Property address (optional)
@@ -243,15 +274,15 @@ Promo Code: ${formData.promoCode || "None"}`;
             <input className={fieldClass} name="zipCode" autoComplete="postal-code" inputMode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="Enter a five-digit ZIP code or ZIP+4." value={formData.zipCode} onChange={handleChange} required />
           </label>
         </div>
-        <label className={labelClass}>
+        {!isHoa && <label className={labelClass}>
           Project type (optional)
           <select className={fieldClass} name="projectType" value={projectType} onChange={(e) => setProjectType(e.target.value)}>
             <option value="">Select a project type</option>
             {projectTypes.map((type) => <option key={type}>{type}</option>)}
           </select>
-        </label>
+        </label>}
         <label className={labelClass}>
-          Project details
+          {isHoa ? "Project scope" : "Project details"}
           <textarea className={fieldClass} name="overview" rows={3} value={formData.overview} onChange={handleChange} required />
         </label>
         {!isInstagramAttribution && (
@@ -264,7 +295,7 @@ Promo Code: ${formData.promoCode || "None"}`;
           </label>
         )}
         <button type="submit" disabled={submitting} className="w-full rounded-sm bg-[#17352b] px-4 py-3 font-semibold text-white hover:bg-[#23483b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b] disabled:opacity-60">
-          Submit Estimate Request
+          {isHoa ? "Plan a walkthrough" : "Submit Estimate Request"}
         </button>
         <p role="status" className="empty:hidden text-sm text-[#20231f]">{status}</p>
       </form>

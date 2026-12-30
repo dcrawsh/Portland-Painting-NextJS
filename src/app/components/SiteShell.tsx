@@ -24,7 +24,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           <Nav />
         </Header>
         <main>{children}</main>
-        {pathname !== "/" && <StickyReviewsWidget />}
+        {pathname !== "/" && pathname !== "/hoa" && <StickyReviewsWidget />}
         <Footer />
       </div>
     </GoogleCaptchaWrapper>

@@ -2,10 +2,8 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
-import CarouselGallery from "../components/ImageGallery/CarouselGallery";
-import ReviewsWidget from "../components/ReviewsWidget";
+import type { ReactNode } from "react";
+import EstimateForm from "../components/EstimateForm";
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
@@ -67,228 +65,168 @@ export const metadata: Metadata = {
   },
 };
 
-const communityTypes = [
-  "Homeowner associations and master-planned communities",
-  "Condominium boards & multi-story properties",
-  "Townhome clusters and zero lot line neighborhoods",
-  "55+ and active adult communities",
-  "Mixed-use developments with shared amenities",
+const process = [
+  ["Walkthrough", "Meet on site and document priorities."],
+  ["Scope", "Build a phased proposal for board review."],
+  ["Work", "Coordinate access, signage, and daily updates."],
+  ["Handoff", "Complete the punch list and maintenance record."],
 ];
 
-const clubhouseServices = [
-  "Low-odor coatings for gyms, clubhouses, and leasing offices",
-  "Color refreshes that align with community branding",
-  "Drywall repairs, trim refinishing, and door updates",
-  "Scheduling around events to keep amenities open",
-  "Dedicated point of contact for board communication",
-];
+const photo = {
+  hero: { file: "main-property", alt: "Landscaped walkway between multistory homes" },
+  boards: { file: "multi-unit-property", alt: "Multi-unit house with two levels of covered porches" },
+  exterior: { file: "multi-building-exterior", alt: "Multistory exterior with balconies and contrasting siding" },
+  amenity: { file: "byway-amenity", alt: "Wood siding and covered entry at the Byway café" },
+  courtyard: { file: "shared-courtyard", alt: "Shared courtyard surrounded by multi-unit buildings" },
+  byway: { file: "byway-exterior", alt: "Exterior of the Byway café with timber framing" },
+};
 
-const exteriorServices = [
-  "Full-building repaints, trims, and fascia repairs",
-  "Fence, railing, and pergola maintenance programs",
-  "Protective coatings for pools, mail kiosks, and amenities",
-  "Moisture mitigation and caulking for Pacific Northwest weather",
-  "Maintenance plans with prioritized punch lists and budgeting support",
-];
+const eyebrow = "font-mono text-xs uppercase tracking-widest";
+const heading = "font-serif text-3xl leading-tight sm:text-4xl";
+const inset = "mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16";
+const action = "inline-flex w-fit items-center rounded-sm bg-[#16733d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#115c31] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
 
-const boardAssurances = [
-  "Detailed scopes ready for board approval",
-  "Crew leads who communicate daily",
-  "Staging plans that keep driveways and pathways open",
-  "Warranty documentation and future maintenance schedules",
-];
+function Photo({ image, className, priority = false }: {
+  image: { file: string; alt: string };
+  className: string;
+  priority?: boolean;
+}) {
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <Image src={`/hoa/${image.file}.webp`} alt={image.alt} fill unoptimized priority={priority} className="object-cover" />
+    </div>
+  );
+}
 
-const hoaGalleryImages = readdirSync(join(process.cwd(), "public", "HOA-COM"))
-  .filter((fileName) => /\.(jpe?g|png|webp|gif)$/i.test(fileName))
-  .sort((a, b) => a.localeCompare(b))
-  .map((fileName) => encodeURI(`/HOA-COM/${fileName}`));
+function TalkLink({ children }: { children: ReactNode }) {
+  return <Link href="#hoa-estimate" className={action}>{children}</Link>;
+}
+
+function Scope({ label, title, description, items, image, reverse = false }: {
+  label: string;
+  title: string;
+  description: string;
+  items: string[];
+  image: { file: string; alt: string };
+  reverse?: boolean;
+}) {
+  return (
+    <section className="grid gap-6 py-9 lg:grid-cols-2 lg:items-center lg:gap-12 lg:py-14">
+      <Photo image={image} className={`aspect-[4/3] ${reverse ? "lg:order-last" : ""}`} />
+      <div className="space-y-3">
+        <p className={`${eyebrow} text-[#53624c]`}>{label}</p>
+        <h2 className={heading}>{title}</h2>
+        <p className="leading-relaxed">{description}</p>
+        <ol className="divide-y divide-[#17352b]/20 border-t border-[#17352b]/20">
+          {items.map((item, i) => (
+            <li key={item} className="flex gap-4 py-2.5 text-sm">
+              <span aria-hidden="true" className="font-mono text-[#53624c]">0{i + 1}</span>
+              {item}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
 
 export default function HoaPage() {
+  const boardCopy = (
+    <div className="space-y-3">
+      <h2 className={heading}>Boards Have Enough to Manage</h2>
+      <h3 className="font-serif text-2xl">Let Us Handle Your HOA&apos;s Painting &amp; Repairs</h3>
+      <p className="max-w-prose text-base leading-relaxed text-white/85">
+        Our experienced painters and carpenters are backed by a dedicated operations team to help board members plan projects, coordinate schedules, and keep residents informed. We offer clear scopes, transparent pricing, and a 5-year HOA warranty.
+      </p>
+    </div>
+  );
+
   return (
     <>
-      <Script async id="hoa-service" type="application/ld+json">
-        {JSON.stringify(serviceJsonLd)}
-      </Script>
-      <div>
-        <section className="p-8 pl-6 lg:pl-20 lg:pr-20">
-          <div className="flex items-center space-x-3 bg-gray-100 py-2 px-4 rounded-full max-w-fit mb-6">
-            <div className="flex items-center justify-center w-8 h-6 bg-white rounded-full">
-              <Image
-                src="/gallery/leaf.svg"
-                alt="Portland Painting and Restoration Logo"
-                width={16}
-                height={16}
-              />
-            </div>
-            <p className="text-sm font-medium text-gray-600">
-              Serving HOA and condo boards across Portland & Vancouver
-            </p>
+      <Script async id="hoa-service" type="application/ld+json">{JSON.stringify(serviceJsonLd)}</Script>
+      <div className="bg-[#17352b] text-white">
+        <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[57fr_43fr]">
+          <section className="space-y-6 px-6 py-10 sm:px-10 lg:px-16 lg:py-16">
+            <p className={eyebrow}>HOA Painting / Portland &amp; Vancouver</p>
+            <h1 className="max-w-3xl font-serif text-[clamp(2.5rem,5vw,4rem)] leading-[1.1] tracking-tight">HOAs and Self-Managed Communities of All Sizes</h1>
+            <p className="font-serif text-2xl leading-snug text-white/90 lg:text-[1.75rem]">Experienced Painting, Repairs, and Maintenance</p>
+            <div className="lg:hidden"><TalkLink>Talk with our team</TalkLink></div>
+            <Photo image={photo.hero} priority className="aspect-[4/3] lg:aspect-[7/3]" />
+            <div className="hidden lg:block">{boardCopy}</div>
+            <p className="font-serif text-2xl lg:hidden">Clear scopes, Transparent pricing, 5-Year Warranty.</p>
+          </section>
+          <section id="hoa-estimate" className="scroll-mt-36 bg-[#f2eee5] px-6 py-8 text-[#17352b] sm:px-10">
+            <EstimateForm variant="hoa" />
+          </section>
+        </div>
+
+        <section className={`${inset} grid gap-6 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-16`}>
+          <div className="space-y-3">
+            <p className={eyebrow}>For HOA Boards</p>
+            <div className="lg:hidden">{boardCopy}</div>
+            <h2 className={`${heading} hidden lg:block`}>Clear scopes, Transparent pricing, 5-Year Warranty.</h2>
           </div>
-          <h1 className="font-sans font-medium text-4xl lg:text-6xl leading-tight">
-            HOA Painting & Maintenance Programs
-          </h1>
-          <p className="text-lg text-gray-700 mt-6">
-            Board members juggle budgets, resident expectations, and strict
-            timelines. We partner with associations to create painting plans
-            that are highly organized, minimally disruptive, and laser-focused on
-            protecting community assets.
-          </p>
-          <p className="text-lg text-gray-700 mt-4">
-            Our team handles everything from pre-project communication and
-            signage to final punch lists, so you can report back with confidence.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mt-10">
-            <div>
-              <h2 className="text-2xl font-semibold mb-4">
-                Communities We Support
-              </h2>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
-                {communityTypes.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="text-2xl font-semibold mb-4">How We Help Boards</h2>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
-                {boardAssurances.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <Link
-                href="/estimate"
-                className="inline-flex items-center mt-6 px-6 py-3 rounded-full bg-green-700 text-white hover:bg-green-600 transition"
-              >
-                Request a proposal
-              </Link>
-            </div>
-          </div>
+          <Photo image={photo.boards} className="aspect-[7/5]" />
         </section>
 
-        <section className="py-16 px-6 lg:px-20 bg-gray-50">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <p className="uppercase tracking-wide text-sm font-semibold text-green-700 mb-2">
-                Clubhouses & Shared Interiors
-              </p>
-              <h2 className="text-3xl font-semibold text-gray-900 mb-4">
-                Keep amenity buildings welcoming and on-brand
-              </h2>
-              <p className="text-gray-700 mb-6">
-                From entry lobbies to fitness rooms, we use low-odor products and
-                fast-drying finishes that minimize closure time. Residents stay
-                informed, and your amenities reopen clean and refreshed.
-              </p>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
-                {clubhouseServices.map((service) => (
-                  <li key={service}>{service}</li>
-                ))}
-              </ul>
+        <section className="border-y-2 border-[#f2eee5]/40">
+          <div className={`${inset} py-10 lg:py-16`}>
+            <p className={eyebrow}>Board Meetings</p>
+            <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
+              <h2 className={heading}>Invite Us to Your Next Board Meeting</h2>
+              <div className="hidden lg:block"><TalkLink>Talk with our team</TalkLink></div>
             </div>
-            <div>
-              <div className="w-full overflow-hidden rounded-2xl shadow-lg border border-gray-200">
-                <Image
-                  src={encodeURI("/HOA-COM/Sorrento_Condos_Web_1003.jpg")}
-                  alt="Condo community interior refresh"
-                  width={800}
-                  height={600}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="w-full h-auto object-cover"
-                />
-              </div>
-            </div>
+            <p className="mt-3 max-w-prose leading-relaxed text-white/85">We welcome the opportunity to discuss options, answer questions, and help everyone understand the process.</p>
+            <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {process.map(([title, body], index) => (
+                <li key={title} className="space-y-2 border-t border-white/30 pt-3">
+                  <span className={eyebrow} aria-hidden="true">0{index + 1}</span>
+                  <h3 className="font-serif text-2xl">{title}</h3>
+                  <p className="text-sm leading-relaxed text-white/85">{body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
-
-        <section className="py-16 px-6 lg:px-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="order-2 lg:order-1">
-              <div className="w-full overflow-hidden rounded-2xl shadow-lg border border-gray-200">
-                <Image
-                  src={encodeURI("/HOA-COM/2516 Belmont HOA.A1.jpg")}
-                  alt="HOA exterior repaint with refreshed trim and siding"
-                  width={800}
-                  height={600}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="w-full h-auto object-cover"
-                />
-              </div>
-            </div>
-            <div className="order-1 lg:order-2">
-              <p className="uppercase tracking-wide text-sm font-semibold text-green-700 mb-2">
-                Exterior Building & Amenity Care
-              </p>
-              <h2 className="text-3xl font-semibold text-gray-900 mb-4">
-                Phased repainting built for multi-building communities
-              </h2>
-              <p className="text-gray-700 mb-6">
-                We coordinate staging, traffic plans, and moisture mitigation so
-                exterior work keeps pace with the Pacific Northwest seasons.
-                Detailed prep and carpentry repairs ensure every phase lasts.
-              </p>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
-                {exteriorServices.map((service) => (
-                  <li key={service}>{service}</li>
-                ))}
-              </ul>
-              <Link
-                href="/contact"
-                className="inline-flex items-center mt-6 px-6 py-3 rounded-full border border-green-700 text-green-800 hover:bg-green-50 transition"
-              >
-                Plan a walkthrough
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-16 px-6 lg:px-20 bg-gray-900 text-white">
-          <div className="max-w-4xl mx-auto text-center space-y-4">
-            <p className="uppercase tracking-wide text-sm font-semibold text-green-300">
-              Simplify your next board vote
-            </p>
-            <h2 className="text-3xl font-semibold">
-              Get a turnkey HOA painting roadmap
-            </h2>
-            <p className="text-lg text-gray-200">
-              We&apos;ll deliver a phased plan, sample schedules, and reserve
-              budgeting insights so you can communicate clearly with residents.
-              Let&apos;s build a long-term partnership that protects your
-              community&apos;s appearance and investment.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-              <Link
-                href="/estimate"
-                className="px-6 py-3 rounded-full bg-white text-green-800 font-semibold hover:bg-gray-100 transition"
-              >
-                Request an HOA estimate
-              </Link>
-              <Link
-                href="/contact"
-                className="px-6 py-3 rounded-full border border-white font-semibold hover:bg-white/10 transition"
-              >
-                Talk with our team
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-16 px-6 lg:px-20 bg-gray-50">
-          <div className="max-w-4xl mx-auto text-center space-y-4">
-            <p className="uppercase tracking-wide text-sm font-semibold text-green-700">
-              HOA & Condo Gallery
-            </p>
-            <h2 className="text-3xl font-semibold text-gray-900">
-              See our recent community work
-            </h2>
-            <p className="text-gray-700">
-              Explore repaint projects, amenity refreshes, and exterior repairs
-              from across Portland and Vancouver communities.
-            </p>
-          </div>
-        </section>
-        <CarouselGallery bgcolor="#e8f2ec" images={hoaGalleryImages} />
-        <ReviewsWidget title="HOA Partner Reviews" className="bg-white" />
       </div>
+
+      <div className="bg-[#faf8f3] text-[#20231f]">
+        <div className={`${inset} divide-y divide-[#17352b]/15`}>
+          <Scope label="Exterior Painting & Repairs"
+            title="Phased work for multi-building communities"
+            description="We look ahead and make a plan across multiple years."
+            items={["Full-building repaints, trim, and fascia repairs", "Fence, railing, and pergola maintenance", "Prioritized punch lists and budgeting support"]}
+            image={photo.exterior}
+          />
+          <Scope label="Common Areas" title="Amenity and Common Areas"
+            description="Low-odor products and fast-drying finishes help minimize closure time while residents stay informed."
+            items={["Color refreshes aligned with community branding", "Drywall repairs, trim refinishing, and door updates", "Scheduling around events to keep amenities open"]}
+            image={photo.amenity} reverse
+          />
+        </div>
+      </div>
+
+      <section className="bg-[#f2eee5] text-[#20231f]">
+        <div className={`${inset} space-y-4 py-10 lg:py-16`}>
+          <p className={`${eyebrow} text-[#53624c]`}>HOA Projects</p>
+          <h2 className={heading}>A closer look at shared properties.</h2>
+          <p>Project photos and common spaces for board review.</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[photo.boards, photo.courtyard, photo.byway].map(image => <Photo key={image.file} image={image} className="aspect-[4/3]" />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#a84f36] text-white">
+        <div className={`${inset} grid items-center gap-5 py-10 lg:grid-cols-[1fr_auto] lg:py-12`}>
+          <div className="space-y-3">
+            <p className={eyebrow}>Ready for Board Review</p>
+            <h2 className={heading}>We&apos;re Here to Help</h2>
+            <p className="leading-relaxed">Let&apos;s discuss your community&apos;s needs, priorities, budget, and long-term maintenance plan.</p>
+          </div>
+          <TalkLink>Start the Conversation</TalkLink>
+        </div>
+      </section>
     </>
   );
 }
