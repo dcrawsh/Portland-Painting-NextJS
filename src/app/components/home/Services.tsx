@@ -46,7 +46,7 @@ const Services = () => {
       </SectionHeaderWrapper>
       <SectionBody>
         <SectionSubHeader>
-          Our various services are provided for you
+          What We Do
         </SectionSubHeader>
         <SectionContent>
           <CardContainer>

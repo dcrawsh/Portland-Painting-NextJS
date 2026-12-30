@@ -1,4 +1,4 @@
-import Banner from "./components/Banner";
+import EstimateForm from "./components/EstimateForm";
 import Image from "next/image";
 import About from "./components/home/About";
 import Services from "./components/home/Services";
@@ -51,48 +51,35 @@ export default function HomePage() {
   return (
     <>
       <div>
-        <div className='p-8 pl-6 lg:pl-20 lg:pr-20'>
-          <div className="flex items-center space-x-3 bg-gray-100 py-2 px-4 rounded-full max-w-fit mb-4">
-            <div className="flex items-center justify-center w-8 h-6 bg-white rounded-full">
-              <Image
-                src="/gallery/leaf.svg"
-                alt="Portland Painting and Restoration Logo"
-                width={16}
-                height={16}
-              />
+        <section className="bg-[#f2eee5] text-[#17352b]">
+          <div className="mx-auto max-w-[1440px] px-6 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-16">
+            <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+              Painting, Carpentry &amp; Restoration
+            </h1>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#20231f] sm:text-xl">
+              Expert repairs, preparation, and finishes throughout the Greater Portland area.
+            </p>
+            <div className="mt-8 grid items-start gap-7 lg:mt-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+              <picture className="relative block aspect-[11/10] overflow-hidden lg:aspect-[5/6]">
+                <source media="(max-width: 639px)" srcSet="/home/craftsman-exterior-640.webp" />
+                <Image
+                  src="/home/craftsman-exterior-1200.webp"
+                  alt="Yellow Craftsman house with gray shingles and white trim"
+                  fill
+                  priority
+                  unoptimized
+                  className="object-cover"
+                />
+              </picture>
+              <div className="min-w-0 border-t border-[#17352b]/40 pt-5">
+                <EstimateForm embedded />
+                <Link href="/estimate" className="mt-4 inline-block text-sm underline underline-offset-4">
+                  Open the full estimate form
+                </Link>
+              </div>
             </div>
-            <p className="text-sm font-medium text-gray-600">
-            Get a free estimate today
-            <Link
-              href="/estimate"
-              className="underline hover:no-underline hover:text-gray-800 transition ml-1"
-            >
-              here!
-            </Link>
-          </p>
           </div>
-          <h1
-            style={{
-              fontFamily: '"Helvetica Neue", Arial, sans-serif',
-              fontWeight: 500,
-              lineHeight: "1.2",
-            }}
-            className="font-sans font-medium text-4xl lg:text-7xl leading-[1.2]"
-          >
-            Painting. Carpentry. Restoration.
-          </h1>
-          <p className="mt-4 font-sans text-xl leading-relaxed lg:text-3xl">
-            Expert repairs, preparation, and finishes throughout the Greater
-            Portland Area
-          </p>
-        </div>
-
-        <Banner
-          ctaLink="/estimate"
-          imagePath="/herobanner.webp"
-          cta="Get Estimate"
-          description="Portland Painting & Restoration is a premier paint, repair, and light remodel contractor, serving the Greater Portland and Vancouver area."
-        />
+        </section>
 
         <About />
         <Services />

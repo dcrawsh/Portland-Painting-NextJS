@@ -1,19 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 
 const INSTAGRAM_OPTION_GID = "1213363131795302";
 const UTM_SOURCE_STORAGE_KEY = "utm_source";
 
-export default function EstimateForm() {
+const referralOptions = [
+  ["1212483327157304", "Previous client"],
+  ["1212884250991075", "Friend/neighbor"],
+  ["1212483327157302", "Google"],
+  ["1212483327157309", "YELP"],
+  ["1213363131795302", "Instagram"],
+  ["1212884250991072", "Nextdoor"],
+  ["1212884250991073", "Houzz"],
+  ["1212884250991074", "Facebook"],
+  ["1212884250991076", "HS Convention center"],
+  ["1212884250991077", "HS Expo"],
+  ["1212483327157305", "Contacted US - Comm managers"],
+  ["1212483327157306", "Contacted US - Comm Residents"],
+  ["1212483327157307", "CAI - Comm"],
+  ["1212483327157308", "OWCAM - Comm"],
+  ["1212888118985266", "Other"],
+].map(([value, label]) => <option key={value} value={value}>{label}</option>);
+
+const projectTypes = ["Interior Painting", "Exterior Painting", "Carpentry", "Restoration", "Commercial", "HOA Services", "Other"];
+
+export default function EstimateForm({ embedded = false }: { embedded?: boolean }) {
   const { executeRecaptcha } = useGoogleReCaptcha();
 
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
 
   const [fileInputKey, setFileInputKey] = useState(Date.now());
   const [status, setStatus] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const submissionInProgress = useRef(false);
   const [isInstagramAttribution, setIsInstagramAttribution] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -28,7 +51,7 @@ export default function EstimateForm() {
     preferredDays: [] as string[],
     preferredTimeOfDay: "",
     schedulingNotes: "",
-    subscribeToMailchimp: true,
+    subscribeToMailchimp: !embedded,
     formType: "estimate",
     photos: [] as File[],
   });
@@ -74,31 +97,35 @@ export default function EstimateForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("Sending Please Don't Close…");
-
-    // recaptcha
+    if (submissionInProgress.current) return;
     if (!executeRecaptcha) {
-      setStatus("Recaptcha not ready, try again.");
+      setStatus("The security check is still loading. Please try again.");
       return;
     }
-    const token = await executeRecaptcha("estimate_form");
-    const recRes = await axios.post("/api/verifyRecaptcha", { gRecaptchaToken: token });
-    if (!recRes.data?.success) {
-      setStatus("Recaptcha failed.");
+    if (embedded && !formData.overview.trim()) {
+      setStatus("Enter a few details about your project.");
       return;
     }
 
-    // build JSON payload (no photos)
-    const {
-      photos,
-      subscribeToMailchimp,
-      ...jsonPayload
-    } = formData as typeof formData & { photos: File[] };
-    if (isInstagramAttribution && !jsonPayload.howDidYouFindUs) {
-      jsonPayload.howDidYouFindUs = INSTAGRAM_OPTION_GID;
-    }
-
+    submissionInProgress.current = true;
+    setSubmitting(true);
+    setStatus("Sending your request…");
     try {
+      const token = await executeRecaptcha("estimate_form");
+      const recRes = await axios.post("/api/verifyRecaptcha", { gRecaptchaToken: token });
+      if (!recRes.data?.success) {
+        setStatus("The security check failed. Please try again.");
+        return;
+      }
+
+      const { photos, subscribeToMailchimp, ...jsonPayload } = formData;
+      if (isInstagramAttribution && !jsonPayload.howDidYouFindUs) {
+        jsonPayload.howDidYouFindUs = INSTAGRAM_OPTION_GID;
+      }
+      if (embedded && projectType) {
+        jsonPayload.overview = `Project type: ${projectType}\n\n${jsonPayload.overview}`;
+      }
+
       // 1️⃣ create Asana task
       const taskRes = await fetch("/api/createRequest", {
         method: "POST",
@@ -123,7 +150,7 @@ export default function EstimateForm() {
 Email: ${formData.email}
 Phone: ${formData.phone}
 Address: ${formData.address}
-Project Overview: ${formData.overview}
+Project Overview: ${jsonPayload.overview}
 Promo Code: ${formData.promoCode || "None"}`;
 
       const emailFd = new FormData();
@@ -167,16 +194,82 @@ Promo Code: ${formData.promoCode || "None"}`;
         preferredDays: [],
         preferredTimeOfDay: "",
         schedulingNotes: "",
-        subscribeToMailchimp: true,
+        subscribeToMailchimp: !embedded,
         formType: "estimate",
         photos: [],
       });
+      setProjectType("");
       setFileInputKey(Date.now());
-    } catch (err) {
-      console.error(err);
-      setStatus("Error submitting request.");
+    } catch {
+      setStatus("We couldn’t submit your request. Please try again.");
+    } finally {
+      submissionInProgress.current = false;
+      setSubmitting(false);
     }
   };
+
+  if (embedded) {
+    const fieldClass = "w-full min-w-0 rounded-sm border border-[#687760] bg-[#faf8f3] px-3 py-2.5 text-base text-[#20231f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]";
+    const labelClass = "grid gap-1 text-sm font-medium text-[#17352b]";
+    return (
+      <form onSubmit={handleSubmit} aria-labelledby="home-estimate-heading" className="space-y-3">
+        <h2 id="home-estimate-heading" className="font-serif text-3xl leading-tight sm:text-4xl">
+          Request an Estimate
+        </h2>
+        <p className="pb-1 text-sm leading-relaxed text-[#20231f] sm:text-base">
+          Tell us about your project. We’ll contact you to schedule a free, in-person estimate.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={labelClass}>
+            Name
+            <input className={fieldClass} name="name" autoComplete="name" value={formData.name} onChange={handleChange} required />
+          </label>
+          <label className={labelClass}>
+            Phone
+            <input className={fieldClass} name="phone" type="tel" autoComplete="tel" value={formData.phone} onChange={handleChange} required />
+          </label>
+        </div>
+        <label className={labelClass}>
+          Email
+          <input className={fieldClass} name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} required />
+        </label>
+        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+          <label className={labelClass}>
+            Property address (optional)
+            <input className={fieldClass} name="address" autoComplete="street-address" value={formData.address} onChange={handleChange} />
+          </label>
+          <label className={labelClass}>
+            ZIP code
+            <input className={fieldClass} name="zipCode" autoComplete="postal-code" inputMode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="Enter a five-digit ZIP code or ZIP+4." value={formData.zipCode} onChange={handleChange} required />
+          </label>
+        </div>
+        <label className={labelClass}>
+          Project type (optional)
+          <select className={fieldClass} name="projectType" value={projectType} onChange={(e) => setProjectType(e.target.value)}>
+            <option value="">Select a project type</option>
+            {projectTypes.map((type) => <option key={type}>{type}</option>)}
+          </select>
+        </label>
+        <label className={labelClass}>
+          Project details
+          <textarea className={fieldClass} name="overview" rows={3} value={formData.overview} onChange={handleChange} required />
+        </label>
+        {!isInstagramAttribution && (
+          <label className={labelClass}>
+            How did you find us?
+            <select className={fieldClass} name="howDidYouFindUs" value={formData.howDidYouFindUs} onChange={handleChange} required>
+              <option value="" disabled>Select an option</option>
+              {referralOptions}
+            </select>
+          </label>
+        )}
+        <button type="submit" disabled={submitting} className="w-full rounded-sm bg-[#17352b] px-4 py-3 font-semibold text-white hover:bg-[#23483b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b] disabled:opacity-60">
+          Submit Estimate Request
+        </button>
+        <p role="status" className="empty:hidden text-sm text-[#20231f]">{status}</p>
+      </form>
+    );
+  }
 
   return (
     <form
@@ -365,33 +458,20 @@ Promo Code: ${formData.promoCode || "None"}`;
             required
           >
             <option value="" disabled>Select an option</option>
-            <option value="1212483327157304">Previous client</option>
-            <option value="1212884250991075">Friend/neighbor</option>
-            <option value="1212483327157302">Google</option>
-            <option value="1212483327157309">YELP</option>
-            <option value="1213363131795302">Instagram</option>
-            <option value="1212884250991072">Nextdoor</option>
-            <option value="1212884250991073">Houzz</option>
-            <option value="1212884250991074">Facebook</option>
-            <option value="1212884250991076">HS Convention center</option>
-            <option value="1212884250991077">HS Expo</option>
-            <option value="1212483327157305">Contacted US - Comm managers</option>
-            <option value="1212483327157306">Contacted US - Comm Residents</option>
-            <option value="1212483327157307">CAI - Comm</option>
-            <option value="1212483327157308">OWCAM - Comm</option>
-            <option value="1212888118985266">Other</option>
+            {referralOptions}
           </select>
         </div>
       )}
 
       <button
         type="submit"
+        disabled={submitting}
         className="w-full bg-green-700 text-white font-bold py-4 rounded-lg hover:bg-green-800 transition-all"
       >
         Request Estimate
       </button>
 
-      <p className="text-center text-gray-700 mt-4">{status}</p>
+      <p role="status" className="text-center text-gray-700 mt-4">{status}</p>
     </form>
   );
 }
